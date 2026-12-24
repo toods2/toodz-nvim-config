@@ -144,6 +144,18 @@ do
 		end,
 	})
 
+	-- Add built-in spellchecking
+	vim.api.nvim_create_autocmd("FileType", {
+		desc = "Enable built-in spell checking for prose files",
+		group = vim.api.nvim_create_augroup("prose-spell", { clear = true }),
+		pattern = { "markdown", "quarto", "gitcommit", "text" },
+		callback = function()
+			vim.opt_local.spell = true
+			vim.opt_local.spelllang = "en_us"
+			vim.opt_local.spelloptions = "camel"
+		end,
+	})
+
 	-- Add custom keymaps for R Quarto buffers only
 	vim.api.nvim_create_autocmd("FileType", {
 		desc = "Set R insert-mode keymaps",
