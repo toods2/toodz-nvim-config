@@ -1,0 +1,29 @@
+{
+  "Quarto HTML YAML": {
+    "prefix": "qhtml",
+    "description": "YAML frontmatter for a Quarto HTML document",
+    "body": [
+      "---",
+      "title: \"${1:Document Title}\"",
+      "author: \"${2:Toodz}\"",
+      "date: today",
+      "execute:",
+      "  echo: true",
+      "  warning: false",
+      "  message: false",
+      "format:",
+      "  html:",
+      "    page-layout: full",
+      "    highlight-style: kate",
+      "    code-block-bg: \"#f5f5f5\"",
+      "    toc: true",
+      "    code-fold: true",
+      "    embed-resources: true",
+      "    fig-width: 8",
+      "    fig-height: 8",
+      "---",
+      "",
+      "$0"
+    ]
+  }
+}
