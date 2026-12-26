@@ -449,12 +449,6 @@ do
   local servers = {
     jsonls = {},
     pyright = {},
-    -- always use cwd for r_language_server
-    r_language_server = {
-      root_dir = function(_, on_dir)
-        on_dir(vim.fn.getcwd())
-      end,
-    },
     -- Used to format Lua code
     stylua = {},
     tombi = {},
@@ -610,19 +604,19 @@ do
   -- Ensure basic parsers are installed
   local parsers = {
     'bash',
-    'c',
+    'csv',
     'diff',
-    'html',
-    'latex',
+    'dockerfile',
+    'json',
     'lua',
     'luadoc',
     'markdown',
     'markdown_inline',
     'python',
     'query',
-    'r',
     'vim',
     'vimdoc',
+    'yaml',
   }
   require('nvim-treesitter').install(parsers)
 
