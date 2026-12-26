@@ -213,7 +213,7 @@ end
 do
   -- Colorscheme
   vim.pack.add({ gh('ellisonleao/gruvbox.nvim') })
-  require('gruvbox').setup()
+  require('gruvbox').setup({ transparent_mode = true })
 
   -- Load colorscheme
   vim.cmd.colorscheme('gruvbox')
