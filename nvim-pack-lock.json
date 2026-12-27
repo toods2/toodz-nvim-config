@@ -71,8 +71,9 @@
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "send-to-repl.nvim": {
-      "rev": "f7886a870767a3531f5b6dfab1cf06eb50237454",
-      "src": "https://github.com/toreerdmann/send-to-repl.nvim"
+      "rev": "01dcac2e2e5bd782eb7a00554889b75f816d67b3",
+      "src": "https://github.com/toods2/send-to-repl.nvim",
+      "version": "'tab-idea'"
     },
     "todo-comments.nvim": {
       "rev": "31e3c38ce9b29781e4422fc0322eb0a21f4e8668",

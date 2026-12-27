@@ -160,7 +160,7 @@ do
   vim.api.nvim_create_autocmd('FileType', {
     desc = 'Set R insert-mode keymaps',
     group = vim.api.nvim_create_augroup('r-insert-keymaps', { clear = true }),
-    pattern = { 'r', 'rmd', 'quarto' },
+    pattern = { 'r', 'quarto' },
     callback = function(ev)
       local map = function(lhs, rhs, desc)
         vim.keymap.set('i', lhs, rhs, { buffer = ev.buf, desc = desc })
@@ -411,6 +411,13 @@ do
 
       -- Highlight references of word under cursor when cursor rests
       local client = vim.lsp.get_client_by_id(event.data.client_id)
+      if client and client.name == 'ruff' then
+        -- Let ty handle hover; keep Ruff for lint diagnostics and code actions
+        client.server_capabilities.hoverProvider = false
+      end
+      if client and client.name == 'r_language_server' then
+        client.server_capabilities.documentFormattingProvider = false
+      end
       if client and client:supports_method('textDocument/documentHighlight', event.buf) then
         local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', { clear = false })
         vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
@@ -447,17 +454,17 @@ do
   -- Enable the following language servers
   ---@type table<string, vim.lsp.Config>
   local servers = {
+    air = {},
+    bashls = {},
+    docker_language_server = {},
     jsonls = {},
-    pyright = {},
-    -- always use cwd for r_language_server
-    r_language_server = {
-      root_dir = function(_, on_dir)
-        on_dir(vim.fn.getcwd())
-      end,
-    },
+    marksman = { filetypes = { 'markdown', 'markdown.mdx', 'quarto' } },
+    ruff = {},
     -- Used to format Lua code
     stylua = {},
     tombi = {},
+    ty = {},
+    yamlls = {},
 
     -- Special Lua Config, as recommended by neovim help docs
     lua_ls = {
@@ -497,6 +504,16 @@ do
     },
   }
 
+  -- Only install/enable r_language_server if R is on PATH
+  if vim.fn.executable('R') == 1 then
+    -- always use cwd for r_language_server
+    servers.r_language_server = {
+      root_dir = function(_, on_dir)
+        on_dir(vim.fn.getcwd())
+      end,
+    }
+  end
+
   vim.pack.add({
     gh('neovim/nvim-lspconfig'),
     gh('mason-org/mason.nvim'),
@@ -517,7 +534,6 @@ do
   local ensure_installed = vim.tbl_keys(servers or {})
   vim.list_extend(ensure_installed, {
     -- Can add other tools here that you want Mason to install
-    'ruff',
   })
 
   require('mason-tool-installer').setup({ ensure_installed = ensure_installed })
@@ -540,9 +556,10 @@ do
       local enabled_filetypes = {
         lua = true,
         python = true,
+        r = true,
       }
       if enabled_filetypes[vim.bo[bufnr].filetype] then
-        return { timeout_ms = 500 }
+        return { timeout_ms = 1000 }
       else
         return nil
       end
@@ -554,8 +571,11 @@ do
     },
     -- You can also specify external formatters in here.
     formatters_by_ft = {
-      -- Conform can also run multiple formatters sequentially
-      python = { 'ruff_format' },
+      -- Runs sequentially: fix safe lint issues, sort imports, then format
+      -- Remove ruff_fix if it starts deleting unused imports at save
+      python = { 'ruff_fix', 'ruff_organize_imports', 'ruff_format' },
+      quarto = { 'injected' },
+      r = { 'air' },
     },
   })
 
@@ -610,9 +630,15 @@ do
   -- Ensure basic parsers are installed
   local parsers = {
     'bash',
-    'c',
+    'comment',
+    'css',
+    'csv',
     'diff',
+    'dockerfile',
+    'gitcommit',
+    'gitignore',
     'html',
+    'json',
     'latex',
     'lua',
     'luadoc',
@@ -621,8 +647,12 @@ do
     'python',
     'query',
     'r',
+    'regex',
+    'sql',
+    'toml',
     'vim',
     'vimdoc',
+    'yaml',
   }
   require('nvim-treesitter').install(parsers)
 
