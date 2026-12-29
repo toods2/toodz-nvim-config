@@ -10,7 +10,7 @@ vim.pack.add({
 
 require('send-to-repl').setup({
   scope = 'tab',
-  bracketed_paste = false,
+  bracketed_paste = true,
   layout = {
     split = 'vertical',
     size = 0.4,
