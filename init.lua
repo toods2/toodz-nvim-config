@@ -216,6 +216,7 @@ do
   require('gruvbox').setup({ transparent_mode = true })
 
   -- Load colorscheme
+  vim.o.background = 'dark'
   vim.cmd.colorscheme('gruvbox')
 
   -- Adds git related signs to the gutter as well as utilities for managing changes
