@@ -86,11 +86,15 @@ end
 -- SECTION 2: Keymaps and autocmds
 -- ============================================================
 do
-  -- Clear search highlights & multicursors with <Esc> in normal mode
+  -- Clear search highlights, update diffs, remove multicursors, and redraw screen
+  -- https://github.com/nvim-lua/kickstart.nvim/pull/2191#discussion_r5099543845
   vim.keymap.set('n', '<Esc>', function()
     vim.cmd.nohlsearch()
+    vim.cmd.diffupdate()
     vim.api.nvim_buf_clear_namespace(0, vim.api.nvim_create_namespace('nvim.multicursor'), 0, -1)
-  end, { desc = 'Clear search highlights and multicursors' })
+    vim.cmd.normal({ args = { vim.keycode('<C-L>') }, bang = true })
+    vim.api.nvim_feedkeys(vim.keycode('<Esc>'), 'n', false)
+  end, { desc = 'Clear pending command, clear search highlighting, update diffs, remove multicursors, redraw screen' })
 
   -- Diagnostic config & keymaps
   vim.diagnostic.config({
@@ -351,13 +355,17 @@ do
   --
   -- Examples:
   --  - va)  - [V]isually select [A]round [)]paren
-  --  - yiiq - [Y]ank [I]nside [I]+1 [Q]uote
+  --  - yiNq - [Y]ank [I]nside [N]ext [Q]uote
   --  - ci'  - [C]hange [I]nside [']quote
   require('mini.ai').setup({
-    -- NOTE: Avoid conflicts with the built-in incremental selection mappings on Neovim>=0.12 (see `:help treesitter-incremental-selection`)
+    -- NOTE: Avoids conflicts with Neovim built-in mappings (see `:help treesitter-incremental-selection`, `:help al` and `:help il`)
+    -- For a more ergonomic mini.ai experience, consider remapping the Neovim mappings instead (see
+    -- `:help MiniAi-default-an-in` and `:help MiniAi-default-al-il`)
     mappings = {
-      around_next = 'aa',
-      inside_next = 'ii',
+      around_next = 'aN',
+      inside_next = 'iN',
+      around_last = 'aL',
+      inside_last = 'iL',
     },
     n_lines = 500,
   })
